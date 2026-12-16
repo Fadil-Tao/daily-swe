@@ -1,0 +1,5 @@
+package fairqueue
+
+func main()  {
+	
+}
