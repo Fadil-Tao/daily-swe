@@ -12,11 +12,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Matches docker-compose.yaml. Set DATABASE_URL to use a different database.
-const defaultDatabaseURL = "postgres://queue:queue@localhost:5432/queue?sslmode=disable"
+const defaultDatabaseURL = "postgres://queue:queue@localhost:5440/queue?sslmode=disable"
 
-// main runs the queue: N workers popping jobs with the chosen strategy,
-// until Ctrl+C. The FIFO vs round robin comparison is in queue_test.go.
 func main() {
 	strategy := flag.String("strategy", "roundrobin", "fifo or roundrobin")
 	workers := flag.Int("workers", 4, "number of workers")

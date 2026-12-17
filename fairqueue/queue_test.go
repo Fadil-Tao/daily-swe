@@ -54,6 +54,13 @@ func TestFIFOvsRoundRobin(t *testing.T) {
 	fifoLateWait := run(t, pool, "fifo")
 	rrLateWait := run(t, pool, "roundrobin")
 
+	fmt.Printf("\n=== late tenant, first job wait ===\n")
+	fmt.Printf("fifo       %12s\n", fifoLateWait.Round(time.Millisecond))
+	fmt.Printf("roundrobin %12s\n", rrLateWait.Round(time.Millisecond))
+	if rrLateWait > 0 {
+		fmt.Printf("round robin starts it %.0fx sooner\n", float64(fifoLateWait)/float64(rrLateWait))
+	}
+
 	if rrLateWait >= fifoLateWait {
 		t.Errorf("round robin should start the late tenant sooner than FIFO: roundrobin %s, fifo %s",
 			rrLateWait, fifoLateWait)

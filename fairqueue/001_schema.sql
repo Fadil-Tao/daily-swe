@@ -1,7 +1,3 @@
--- Multi-tenant queue: FIFO vs round robin.
--- All queue logic lives in the queries in worker.go; this file is just the tables.
--- main.go drops and recreates everything on every run.
-
 DROP TABLE IF EXISTS job;
 DROP TABLE IF EXISTS tenant;
 DROP TYPE IF EXISTS job_status;

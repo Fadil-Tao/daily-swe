@@ -22,7 +22,7 @@ go test -v
 ```
 
 Use another database with `DATABASE_URL`. The default is
-`postgres://queue:queue@localhost:5432/queue?sslmode=disable`.
+`postgres://queue:queue@localhost:5440/queue?sslmode=disable`.
 
 The test runs both strategies on the same workload:
 
