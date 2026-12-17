@@ -33,7 +33,7 @@ The test runs both strategies on the same workload:
 
 It prints one table per strategy and checks that round robin starts the late tenant's first job sooner than FIFO.
 
-## Example result
+## Result
 
 | | fifo | roundrobin |
 |---|---|---|
