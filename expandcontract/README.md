@@ -56,6 +56,16 @@ CREATE TRIGGER orders_sync_total_cost
 
 or we can just use any background job, but i choose to use trigger for now.
 
+The app code does not change. V1 still writes and reads only the old column.
+
+```go
+// V1
+_, err := pool.Exec(ctx, `
+	INSERT INTO orders (user_id, merchant_id, total_price, status, address)
+	VALUES ($1, $2, $3, $4, $5)`,
+	o.UserID, o.MerchantID, o.TotalCost, o.Status, o.Address)
+```
+
 ### Step 3: Migrate existing data to the new schema
 
 Copy the old rows into `total_cost` in small batches to avoid long locks.
@@ -79,13 +89,16 @@ WHERE total_cost IS DISTINCT FROM total_price;
 
 Deploy V2. It reads `total_cost` and writes both columns, so you can still roll back to V1.
 
-```sql
--- write both
-INSERT INTO orders (user_id, merchant_id, total_price, total_cost, status, address)
-VALUES ($1, $2, $3::bigint, $3::bigint, $4, $5);
+```go
+// V2: write both
+_, err := pool.Exec(ctx, `
+	INSERT INTO orders (user_id, merchant_id, total_price, total_cost, status, address)
+	VALUES ($1, $2, $3::bigint, $3::bigint, $4, $5)`,
+	o.UserID, o.MerchantID, o.TotalCost, o.Status, o.Address)
 
--- read new
-SELECT total_cost FROM orders WHERE id = $1;
+// V2: read new
+err = pool.QueryRow(ctx, `SELECT total_cost FROM orders WHERE id = $1`, o.ID).
+	Scan(&o.TotalCost)
 ```
 
 ### Step 6: Stop writing to the original structure
@@ -96,10 +109,14 @@ When no V1 instance is left, remove the trigger, then deploy V3. From here, roll
 DROP TRIGGER orders_sync_total_cost ON orders;
 DROP FUNCTION sync_total_cost();
 ALTER TABLE orders ALTER COLUMN total_price DROP NOT NULL;
+```
 
--- V3 writes only the new column
-INSERT INTO orders (user_id, merchant_id, total_cost, status, address)
-VALUES ($1, $2, $3, $4, $5);
+```go
+// V3: write only the new column
+_, err := pool.Exec(ctx, `
+	INSERT INTO orders (user_id, merchant_id, total_cost, status, address)
+	VALUES ($1, $2, $3, $4, $5)`,
+	o.UserID, o.MerchantID, o.TotalCost, o.Status, o.Address)
 ```
 
 ### Step 7: Remove the original structure from the system
