@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tano
+      POSTGRES_PASSWORD: tano   # local benchmark only
+      POSTGRES_DB: tano
+    ports:
+      - "5440:5432"
+    volumes:
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tano -d tano"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
